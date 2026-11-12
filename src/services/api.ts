@@ -24,6 +24,45 @@ export async function getEvents(): Promise<CommunityEvent[]> {
   return mockEvents;
 }
 
+// stays in memory
+export function createEvent(
+  title: string,
+  description: string,
+  category: string,
+  date: string,
+  location: string,
+): CommunityEvent {
+  const newEvent: CommunityEvent = {
+    eventID: crypto.randomUUID(),
+    title,
+    description,
+    category,
+    date,
+    location,
+  };
+
+  mockEvents.push(newEvent);
+  return newEvent;
+}
+
 export async function getServiceRequests(): Promise<ServiceRequest[]> {
   return mockServiceRequests;
+}
+
+export function createServiceRequest(description: string, category: string): ServiceRequest {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+
+  const newRequest: ServiceRequest = {
+    requestID: crypto.randomUUID(),
+    description,
+    category,
+    dateSubmitted: `${year}-${month}-${day}`,
+    status: 'Submitted',
+  };
+
+  mockServiceRequests.push(newRequest);
+  return newRequest;
 }
