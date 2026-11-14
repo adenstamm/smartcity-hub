@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import NotificationBell from './NotificationBell';
 
 const links = [
   { to: '/', label: 'Citizen' },
@@ -17,6 +18,7 @@ export default function Navbar() {
             {link.label}
           </NavLink>
         ))}
+        <NotificationBell />
       </div>
     </nav>
   );

@@ -1,4 +1,5 @@
 import type { CommunityEvent } from '../types';
+import RsvpButton from './RsvpButton';
 
 type Props = {
   event: CommunityEvent;
@@ -11,6 +12,7 @@ export default function EventCard({ event }: Props) {
       <h3>{event.title}</h3>
       <p className="muted">{event.date} · {event.location}</p>
       <p>{event.description}</p>
+      <RsvpButton eventID={event.eventID} />
     </div>
   );
 }
