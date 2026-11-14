@@ -17,3 +17,16 @@ export type ServiceRequest = {
   dateSubmitted: string; // YYYY-MM-DD
   status: string; // 'Submitted' | 'Assigned' | 'In Progress' | 'Resolved'
 };
+
+export type Announcement = {
+  announcementID: string;
+  title: string;
+  message: string;
+  priority: 'Info' | 'Alert';
+  datePosted: string; // YYYY-MM-DD
+};
+
+export type Rsvp = {
+  eventID: string;
+  citizenID: string;
+};

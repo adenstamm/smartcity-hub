@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { createEvent } from '../services/api';
+import AnnouncementManager from '../components/AnnouncementManager';
+import EngagementStats from '../components/EngagementStats';
 
 export default function AdminDashboard() {
   const [title, setTitle] = useState('');
@@ -98,12 +100,15 @@ export default function AdminDashboard() {
         <p role="status">{message}</p>
       </form>
 
+      <div className="stack">
+        <AnnouncementManager />
+        <EngagementStats />
+      </div>
+
       <h2>Other admin tools</h2>
       <p className="muted">to b implemetned!</p>
       <div className="grid">
-        <div className="card"><h3>Manage Announcements</h3><p>Post city-wide updates.</p></div>
         <div className="card"><h3>Manage Flagged Content</h3><p>Review flagged posts and comments.</p></div>
-        <div className="card"><h3>Monitor Citizen Engagement</h3><p>View participation statistics.</p></div>
       </div>
     </section>
   );
