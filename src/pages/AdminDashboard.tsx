@@ -1,19 +1,114 @@
+import { useState } from 'react';
+import type { SubmitEvent } from 'react';
+import { createEvent } from '../services/api';
 import AnnouncementManager from '../components/AnnouncementManager';
 import EngagementStats from '../components/EngagementStats';
 
 export default function AdminDashboard() {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('Community');
+  const [date, setDate] = useState('');
+  const [location, setLocation] = useState('');
+  const [message, setMessage] = useState('');
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const trimmedTitle = title.trim();
+    const trimmedDescription = description.trim();
+    const trimmedLocation = location.trim();
+
+    if (
+      trimmedTitle.length === 0 ||
+      trimmedDescription.length === 0 ||
+      trimmedLocation.length === 0 ||
+      date.length === 0
+    ) {
+      setMessage('Please enter a title, description, date, and location.');
+      return;
+    }
+
+    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation);
+    setTitle('');
+    setDescription('');
+    setCategory('Community');
+    setDate('');
+    setLocation('');
+    setMessage('Event created successfully. View it on the Event Search page.');
+  };
+
   return (
     <section>
       <h1>City Admin Dashboard</h1>
-      <p className="muted">Manage community events, announcements, service requests, and flagged content.</p>
-      <div className="grid">
-        <div className="card"><h3>Manage Community Events</h3><p>Create, update, and delete events.</p></div>
-        <div className="card"><h3>Manage Flagged Content</h3><p>Review flagged posts and comments.</p></div>
-      </div>
-      <p className="muted">Coming in a later phase.</p>
+      <h2>Create a community event</h2>
+      <form className="card dashboard-form" onSubmit={handleSubmit}>
+        <label>
+          Title
+          <input
+            id="event-title"
+            type="text"
+            placeholder="e.g. Community garden cleanup"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </label>
+        <label>
+          Description
+          <textarea
+            id="event-description"
+            rows={5}
+            placeholder="What is this event? what should we know?"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          ></textarea>
+        </label>
+        <label>
+          Category
+          <select
+            id="event-category"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option value="Community">Community</option>
+            <option value="Sports">Sports</option>
+            <option value="Education">Education</option>
+            <option value="Volunteer">Volunteer</option>
+            <option value="Arts">Arts</option>
+          </select>
+        </label>
+        <label>
+          Date
+          <input
+            id="event-date"
+            type="date"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+        </label>
+        <label>
+          Location
+          <input
+            id="event-location"
+            type="text"
+            placeholder="e.g. Riverside Park"
+            value={location}
+            onChange={(event) => setLocation(event.target.value)}
+          />
+        </label>
+        <button type="submit">Create event</button>
+        <p role="status">{message}</p>
+      </form>
+
       <div className="stack">
         <AnnouncementManager />
         <EngagementStats />
+      </div>
+
+      <h2>Other admin tools</h2>
+      <p className="muted">to b implemetned!</p>
+      <div className="grid">
+        <div className="card"><h3>Manage Flagged Content</h3><p>Review flagged posts and comments.</p></div>
       </div>
     </section>
   );
