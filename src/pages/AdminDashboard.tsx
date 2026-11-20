@@ -5,6 +5,8 @@ import AnnouncementManager from '../components/AnnouncementManager';
 import EngagementStats from '../components/EngagementStats';
 import EventManager from '../components/EventManager';
 import FlaggedContent from '../components/FlaggedContent';
+import { clearSaved } from '../utils/storage';
+
 
 export default function AdminDashboard() {
   const [title, setTitle] = useState('');
@@ -43,7 +45,11 @@ export default function AdminDashboard() {
     setIsFree(true);
     setMessage('Event created successfully. View it on the Event Search page.');
   };
-
+  const resetData = () => {
+    if (!window.confirm('Reset events, announcements, and RSVPs back to the sample data?')) return;
+    clearSaved();
+    window.location.reload();
+  };
   return (
     <section>
       <h1>City Admin Dashboard</h1>
@@ -115,6 +121,11 @@ export default function AdminDashboard() {
         <FlaggedContent />
         <EngagementStats />
       </div>
+      
+      <p className="muted reset">
+        Demo data is saved in this browser.{' '}
+        <button className="secondary" onClick={resetData}>Reset sample data</button>
+      </p>
 
       <h2>Other admin tools</h2>
       <p className="muted">to b implemetned!</p>

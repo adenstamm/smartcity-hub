@@ -1,7 +1,8 @@
 import type { CommunityEvent, ServiceRequest } from '../types';
+import { load, save } from '../utils/storage';
 
 
-const mockEvents: CommunityEvent[] = [
+const initialEvents: CommunityEvent[] = [
   { eventID: 'E1', title: 'Holiday Jazz Night', category: 'Music', date: '2026-12-05', location: 'Downtown Amphitheater', isFree: false, description: 'Live jazz from local bands. Tickets $15.' },
   { eventID: 'E2', title: 'Youth Soccer Tournament', category: 'Sports', date: '2026-11-28', location: 'Riverside Park', isFree: true, description: 'Weekend tournament for ages 8-14.' },
   { eventID: 'E3', title: 'Intro to Coding Workshop', category: 'Tech', date: '2026-12-03', location: 'Central Library', isFree: true, description: 'Beginner web development, laptops provided.' },
@@ -12,6 +13,9 @@ const mockEvents: CommunityEvent[] = [
   { eventID: 'E8', title: 'Smart City Tech Meetup', category: 'Tech', date: '2026-12-08', location: 'Innovation Hub', isFree: false, description: 'Talks on transit data and city apps. $5 entry.' },
 ];
 
+const events: CommunityEvent[] = load('events', initialEvents);
+const saveEvents = () => save('events', events);
+
 const mockServiceRequests: ServiceRequest[] = [
   { requestID: 'R101', description: 'Pothole on 5th Ave', category: 'Public Works', dateSubmitted: '2026-11-01', status: 'Submitted' },
   { requestID: 'R102', description: 'Broken streetlight on Elm St', category: 'Utilities', dateSubmitted: '2026-11-02', status: 'Assigned' },
@@ -19,10 +23,9 @@ const mockServiceRequests: ServiceRequest[] = [
 ];
 
 export async function getEvents(): Promise<CommunityEvent[]> {
-  return mockEvents;
+  return events;
 }
 
-// stays in memory
 export function createEvent(
   title: string,
   description: string,
@@ -41,19 +44,26 @@ export function createEvent(
     isFree,
   };
 
-  mockEvents.push(newEvent);
+  events.push(newEvent);
+  saveEvents();
   return newEvent;
 }
+
 export function updateEvent(updated: CommunityEvent) {
-  const index = mockEvents.findIndex((e) => e.eventID === updated.eventID);
-  if (index !== -1) mockEvents[index] = updated;
+  const index = events.findIndex((e) => e.eventID === updated.eventID);
+  if (index !== -1) {
+    events[index] = updated;
+    saveEvents();
+  }
 }
 
 export function deleteEvent(eventID: string) {
-  const index = mockEvents.findIndex((e) => e.eventID === eventID);
-  if (index !== -1) mockEvents.splice(index, 1);
+  const index = events.findIndex((e) => e.eventID === eventID);
+  if (index !== -1) {
+    events.splice(index, 1);
+    saveEvents();
+  }
 }
-
 export async function getServiceRequests(): Promise<ServiceRequest[]> {
   return mockServiceRequests;
 }
