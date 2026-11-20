@@ -1,9 +1,5 @@
 import type { CommunityEvent, ServiceRequest } from '../types';
 
-// Mock data for Phase III Part 1.
-// Later, each function will call the Node/Express API with fetch instead, e.g.
-//   const res = await fetch('http://localhost:3000/api/events');
-//   return res.json();
 
 const mockEvents: CommunityEvent[] = [
   { eventID: 'E1', title: 'Farmers Market', category: 'Community', date: '2026-11-08', location: 'Town Square', description: 'Local produce, crafts, and food trucks.' },

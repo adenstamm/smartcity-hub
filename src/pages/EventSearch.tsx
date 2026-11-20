@@ -22,7 +22,6 @@ export default function EventSearch() {
     getEvents().then(setEvents);
   }, []);
 
-  // Pick the strategy the user chose, then let the service run it
   const strategy = searchStrategies.find((s) => s.name === strategyName) ?? searchStrategies[0];
   searchService.setStrategy(strategy);
   const results = searchService.executeSearch(events, criteria);

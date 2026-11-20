@@ -1,5 +1,4 @@
-// Shared data shapes, based on our Phase II class diagram.
-// The Node/Express API should send data with these same field names.
+// matches class diagram
 
 export type CommunityEvent = {
   eventID: string;

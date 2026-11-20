@@ -1,8 +1,6 @@
 import type { ServiceRequest } from '../types';
 
-// State pattern (Phase II, Design Pattern 1).
-// Each status is its own class that knows its name and what comes next,
-// instead of ServiceRequest using a big switch statement on a string.
+// state pattern for request status
 
 export interface RequestState {
   getStatus(): string;
@@ -26,10 +24,10 @@ export class InProgressState implements RequestState {
 
 export class ResolvedState implements RequestState {
   getStatus() { return 'Resolved'; }
-  update(request: ServiceRequest) { return request; } // final state: nothing changes
+  update(request: ServiceRequest) { return request; } 
 }
 
-// Turns the status text stored on a request into its state object.
+
 export function getState(request: ServiceRequest): RequestState {
   switch (request.status) {
     case 'Assigned': return new AssignedState();

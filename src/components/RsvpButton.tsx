@@ -4,7 +4,6 @@ type Props = {
   eventID: string;
 };
 
-// Citizen: RSVP toggle shown on every event card.
 export default function RsvpButton({ eventID }: Props) {
   const rsvps = useRsvps();
   const forEvent = rsvps.filter((r) => r.eventID === eventID);

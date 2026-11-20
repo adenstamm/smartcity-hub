@@ -10,7 +10,6 @@ export default function DeptManagerDashboard() {
     getServiceRequests().then(setRequests);
   }, []);
 
-  // Ask the request's current state object to move it to the next state
   const advance = (requestID: string) => {
     setRequests((current) =>
       current.map((r) => (r.requestID === requestID ? getState(r).update(r) : r))

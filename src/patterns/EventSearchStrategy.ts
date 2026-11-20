@@ -1,8 +1,7 @@
 import type { CommunityEvent } from '../types';
 
-// Strategy pattern (Phase II, Design Pattern 2).
-// Each search type is its own strategy, so EventSearchService doesn't need
-// to know how any particular search works.
+// strategy pattern for event search
+
 
 export interface EventSearchStrategy {
   name: string;
@@ -29,7 +28,6 @@ export class CategorySearchStrategy implements EventSearchStrategy {
 export class DateSearchStrategy implements EventSearchStrategy {
   name = 'Date';
   search(events: CommunityEvent[], criteria: string) {
-    // Matches full or partial dates, e.g. "2026-11" for all November events
     return events.filter((e) => e.date.startsWith(criteria.trim()));
   }
 }
