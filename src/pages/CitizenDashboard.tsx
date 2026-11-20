@@ -17,7 +17,7 @@ export default function CitizenDashboard() {
     getEvents().then(setEvents);
   }, []);
 
-  // Only events that haven't happened yet, soonest first
+ 
   const upcoming = events
     .filter((e) => e.date >= today())
     .sort((a, b) => a.date.localeCompare(b.date))

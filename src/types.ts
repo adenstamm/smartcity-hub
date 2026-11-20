@@ -1,5 +1,4 @@
-// Shared data shapes, based on our Phase II class diagram.
-// The Node/Express API should send data with these same field names.
+// matches class diagram
 
 export type CommunityEvent = {
   eventID: string;
@@ -8,6 +7,7 @@ export type CommunityEvent = {
   category: string;
   date: string; // YYYY-MM-DD
   location: string;
+  isFree: boolean;
 };
 
 export type ServiceRequest = {
@@ -24,6 +24,7 @@ export type Announcement = {
   message: string;
   priority: 'Info' | 'Alert';
   datePosted: string; // YYYY-MM-DD
+  flagged?: boolean;
 };
 
 export type Rsvp = {

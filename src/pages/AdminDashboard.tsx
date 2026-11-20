@@ -3,6 +3,10 @@ import type { SubmitEvent } from 'react';
 import { createEvent } from '../services/api';
 import AnnouncementManager from '../components/AnnouncementManager';
 import EngagementStats from '../components/EngagementStats';
+import EventManager from '../components/EventManager';
+import FlaggedContent from '../components/FlaggedContent';
+import { clearSaved } from '../utils/storage';
+
 
 export default function AdminDashboard() {
   const [title, setTitle] = useState('');
@@ -10,7 +14,9 @@ export default function AdminDashboard() {
   const [category, setCategory] = useState('Community');
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
+  const [isFree, setIsFree] = useState(true);
   const [message, setMessage] = useState('');
+  const [eventsVersion, setEventsVersion] = useState(0);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -29,15 +35,21 @@ export default function AdminDashboard() {
       return;
     }
 
-    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation);
+    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation, isFree);
+    setEventsVersion((v) => v + 1);
     setTitle('');
     setDescription('');
     setCategory('Community');
     setDate('');
     setLocation('');
+    setIsFree(true);
     setMessage('Event created successfully. View it on the Event Search page.');
   };
-
+  const resetData = () => {
+    if (!window.confirm('Reset events, announcements, and RSVPs back to the sample data?')) return;
+    clearSaved();
+    window.location.reload();
+  };
   return (
     <section>
       <h1>City Admin Dashboard</h1>
@@ -63,7 +75,7 @@ export default function AdminDashboard() {
             onChange={(event) => setDescription(event.target.value)}
           ></textarea>
         </label>
-        <label>
+                <label>
           Category
           <select
             id="event-category"
@@ -71,20 +83,23 @@ export default function AdminDashboard() {
             onChange={(event) => setCategory(event.target.value)}
           >
             <option value="Community">Community</option>
+            <option value="Music">Music</option>
+            <option value="Tech">Tech</option>
             <option value="Sports">Sports</option>
-            <option value="Education">Education</option>
-            <option value="Volunteer">Volunteer</option>
-            <option value="Arts">Arts</option>
+            <option value="Social">Social</option>
+            <option value="Career">Career</option>
           </select>
         </label>
         <label>
-          Date
-          <input
-            id="event-date"
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
+          Admission
+          <select
+            id="event-admission"
+            value={isFree ? 'free' : 'paid'}
+            onChange={(event) => setIsFree(event.target.value === 'free')}
+          >
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </select>
         </label>
         <label>
           Location
@@ -101,9 +116,16 @@ export default function AdminDashboard() {
       </form>
 
       <div className="stack">
+        <EventManager version={eventsVersion} />
         <AnnouncementManager />
+        <FlaggedContent />
         <EngagementStats />
       </div>
+      
+      <p className="muted reset">
+        Demo data is saved in this browser.{' '}
+        <button className="secondary" onClick={resetData}>Reset sample data</button>
+      </p>
 
       <h2>Other admin tools</h2>
       <p className="muted">to b implemetned!</p>

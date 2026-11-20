@@ -1,25 +1,22 @@
 import { useEffect, useState } from 'react';
 import type { Rsvp } from '../types';
 import { Subject } from '../patterns/Observer';
+import { load, save } from '../utils/storage';
 
-// RSVPs are kept separate from CommunityEvent, so events created by the admin
-// can be RSVP'd to without changing the event data shape.
-// Also a Subject: every RSVP button, "My upcoming events" and the admin's
-// engagement stats update together when someone RSVPs.
-
-// There's no login yet, so the citizen using the app is always C1.
+// no login yet, current user is C1.
 export const CURRENT_CITIZEN_ID = 'C1';
 
+const initialRsvps: Rsvp[] = [
+  { eventID: 'E2', citizenID: 'C2' },
+  { eventID: 'E2', citizenID: 'C3' },
+  { eventID: 'E3', citizenID: 'C2' },
+  { eventID: 'E4', citizenID: 'C3' },
+  { eventID: 'E4', citizenID: 'C4' },
+  { eventID: 'E4', citizenID: 'C5' },
+];
+
 class RsvpService extends Subject<Rsvp[]> {
-  // A few RSVPs from other citizens so the engagement stats have data
-  private rsvps: Rsvp[] = [
-    { eventID: 'E2', citizenID: 'C2' },
-    { eventID: 'E2', citizenID: 'C3' },
-    { eventID: 'E3', citizenID: 'C2' },
-    { eventID: 'E4', citizenID: 'C3' },
-    { eventID: 'E4', citizenID: 'C4' },
-    { eventID: 'E4', citizenID: 'C5' },
-  ];
+  private rsvps: Rsvp[] = load('rsvps', initialRsvps);
 
   getAll(): Rsvp[] {
     return [...this.rsvps];
@@ -30,13 +27,14 @@ class RsvpService extends Subject<Rsvp[]> {
     this.rsvps = going
       ? this.rsvps.filter((r) => !(r.eventID === eventID && r.citizenID === citizenID))
       : [...this.rsvps, { eventID, citizenID }];
+    save('rsvps', this.rsvps);
     this.notify(this.getAll());
   }
 }
 
 export const rsvpService = new RsvpService();
 
-// React hook: subscribes a component to RSVP changes.
+
 export function useRsvps(): Rsvp[] {
   const [rsvps, setRsvps] = useState(() => rsvpService.getAll());
   useEffect(() => rsvpService.subscribe(setRsvps), []);

@@ -108,3 +108,15 @@ button.going { background: #15803d; }
 .dashboard-form p:empty {
   display: none;
 }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
+.chip { background: #e0ecff; color: #1e3a5f; border-radius: 16px; padding: 6px 14px; }
+.chip-active { background: #1e3a5f; color: #fff; }
+.filters label { display: flex; align-items: center; gap: 6px; }
+.tag-admission { margin-left: 6px; background: #fff4d6; color: #8a6100; }
+.row-actions { display: flex; gap: 6px; }
+button.secondary { background: #95a5a6; }
+button.danger { background: #c0392b; }
+td input, td select { padding: 4px; max-width: 160px; }
+button.report { margin-left: 8px; padding: 2px 8px; font-size: 0.75rem; background: #e5e7eb; color: #374151; }
+.reset { margin-top: 24px; }
