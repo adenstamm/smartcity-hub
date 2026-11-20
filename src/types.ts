@@ -24,6 +24,7 @@ export type Announcement = {
   message: string;
   priority: 'Info' | 'Alert';
   datePosted: string; // YYYY-MM-DD
+  flagged?: boolean;
 };
 
 export type Rsvp = {

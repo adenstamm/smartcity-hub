@@ -37,6 +37,19 @@ class AnnouncementService extends Subject<Announcement[]> {
     this.announcements = this.announcements.filter((a) => a.announcementID !== announcementID);
     this.notify(this.getAll());
   }
+    flag(announcementID: string) {
+    this.announcements = this.announcements.map((a) =>
+      a.announcementID === announcementID ? { ...a, flagged: true } : a
+    );
+    this.notify(this.getAll());
+  }
+
+  dismissFlag(announcementID: string) {
+    this.announcements = this.announcements.map((a) =>
+      a.announcementID === announcementID ? { ...a, flagged: false } : a
+    );
+    this.notify(this.getAll());
+  }
 }
 
 export const announcementService = new AnnouncementService();

@@ -44,6 +44,15 @@ export function createEvent(
   mockEvents.push(newEvent);
   return newEvent;
 }
+export function updateEvent(updated: CommunityEvent) {
+  const index = mockEvents.findIndex((e) => e.eventID === updated.eventID);
+  if (index !== -1) mockEvents[index] = updated;
+}
+
+export function deleteEvent(eventID: string) {
+  const index = mockEvents.findIndex((e) => e.eventID === eventID);
+  if (index !== -1) mockEvents.splice(index, 1);
+}
 
 export async function getServiceRequests(): Promise<ServiceRequest[]> {
   return mockServiceRequests;

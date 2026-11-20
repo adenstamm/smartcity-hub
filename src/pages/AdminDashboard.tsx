@@ -3,6 +3,8 @@ import type { SubmitEvent } from 'react';
 import { createEvent } from '../services/api';
 import AnnouncementManager from '../components/AnnouncementManager';
 import EngagementStats from '../components/EngagementStats';
+import EventManager from '../components/EventManager';
+import FlaggedContent from '../components/FlaggedContent';
 
 export default function AdminDashboard() {
   const [title, setTitle] = useState('');
@@ -12,6 +14,7 @@ export default function AdminDashboard() {
   const [location, setLocation] = useState('');
   const [isFree, setIsFree] = useState(true);
   const [message, setMessage] = useState('');
+  const [eventsVersion, setEventsVersion] = useState(0);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,6 +34,7 @@ export default function AdminDashboard() {
     }
 
     createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation, isFree);
+    setEventsVersion((v) => v + 1);
     setTitle('');
     setDescription('');
     setCategory('Community');
@@ -106,7 +110,9 @@ export default function AdminDashboard() {
       </form>
 
       <div className="stack">
+        <EventManager version={eventsVersion} />
         <AnnouncementManager />
+        <FlaggedContent />
         <EngagementStats />
       </div>
 
