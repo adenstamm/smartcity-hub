@@ -7,6 +7,7 @@ export type CommunityEvent = {
   category: string;
   date: string; // YYYY-MM-DD
   location: string;
+  isFree: boolean;
 };
 
 export type ServiceRequest = {

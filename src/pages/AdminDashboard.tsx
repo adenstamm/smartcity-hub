@@ -10,6 +10,7 @@ export default function AdminDashboard() {
   const [category, setCategory] = useState('Community');
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
+  const [isFree, setIsFree] = useState(true);
   const [message, setMessage] = useState('');
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -29,12 +30,13 @@ export default function AdminDashboard() {
       return;
     }
 
-    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation);
+    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation, isFree);
     setTitle('');
     setDescription('');
     setCategory('Community');
     setDate('');
     setLocation('');
+    setIsFree(true);
     setMessage('Event created successfully. View it on the Event Search page.');
   };
 
@@ -63,7 +65,7 @@ export default function AdminDashboard() {
             onChange={(event) => setDescription(event.target.value)}
           ></textarea>
         </label>
-        <label>
+                <label>
           Category
           <select
             id="event-category"
@@ -71,20 +73,23 @@ export default function AdminDashboard() {
             onChange={(event) => setCategory(event.target.value)}
           >
             <option value="Community">Community</option>
+            <option value="Music">Music</option>
+            <option value="Tech">Tech</option>
             <option value="Sports">Sports</option>
-            <option value="Education">Education</option>
-            <option value="Volunteer">Volunteer</option>
-            <option value="Arts">Arts</option>
+            <option value="Social">Social</option>
+            <option value="Career">Career</option>
           </select>
         </label>
         <label>
-          Date
-          <input
-            id="event-date"
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
+          Admission
+          <select
+            id="event-admission"
+            value={isFree ? 'free' : 'paid'}
+            onChange={(event) => setIsFree(event.target.value === 'free')}
+          >
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </select>
         </label>
         <label>
           Location
