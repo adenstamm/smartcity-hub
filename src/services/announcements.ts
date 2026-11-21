@@ -3,9 +3,9 @@ import type { Announcement } from '../types';
 import { Subject } from '../patterns/Observer';
 import { today } from '../utils/date';
 
-// Announcements are the Subject in our Observer pattern: the admin's manager,
-// the citizen feed and the navbar bell all subscribe and update together.
-// Mock data for now; later these methods will call /api/announcements on the Express API.
+// this is the subject for announcements in our observer pattern
+// the admin manager, citizen feed and navbar bell listen for changes
+// mock data for now, later we'll call /api/announcements on the backend
 
 const idNumber = (a: Announcement) => Number(a.announcementID.slice(1));
 
@@ -16,7 +16,7 @@ class AnnouncementService extends Subject<Announcement[]> {
   ];
   private nextID = 3;
 
-  // Alerts first, then newest first
+  // alerts first, then newest first
   getAll(): Announcement[] {
     return [...this.announcements].sort((a, b) => {
       if (a.priority !== b.priority) return a.priority === 'Alert' ? -1 : 1;
@@ -43,7 +43,7 @@ class AnnouncementService extends Subject<Announcement[]> {
 
 export const announcementService = new AnnouncementService();
 
-// React hook: subscribes a component to announcement changes.
+// this hook listens for announcement changes
 export function useAnnouncements(): Announcement[] {
   const [announcements, setAnnouncements] = useState(() => announcementService.getAll());
   useEffect(() => announcementService.subscribe(setAnnouncements), []);

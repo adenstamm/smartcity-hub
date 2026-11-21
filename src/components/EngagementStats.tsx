@@ -3,7 +3,7 @@ import { getEvents } from '../services/api';
 import { useRsvps } from '../services/rsvps';
 import type { CommunityEvent } from '../types';
 
-// Admin: citizen engagement, based on event RSVPs.
+// admin stats based on event RSVPs
 export default function EngagementStats() {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const rsvps = useRsvps();

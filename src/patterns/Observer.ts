@@ -1,14 +1,14 @@
-// Observer pattern.
-// A Subject keeps a list of observers and notifies all of them when its data changes,
-// so every component showing that data updates at the same time, with no page refresh
-// and without the components needing to know about each other.
+// observer pattern
+// the subject keeps track of who's listening
+// when the data changes, they all get an update without a refresh
+// the components don't need to know about each other
 
 export type Observer<T> = (data: T) => void;
 
 export class Subject<T> {
   private observers: Observer<T>[] = [];
 
-  // Returns an unsubscribe function, which React's useEffect can use as its cleanup.
+  // gives useEffect a cleanup function to stop listening
   subscribe(observer: Observer<T>): () => void {
     this.observers.push(observer);
     return () => this.unsubscribe(observer);

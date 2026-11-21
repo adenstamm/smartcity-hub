@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { announcementService, useAnnouncements } from '../services/announcements';
 import type { Announcement } from '../types';
 
-// Admin: post and delete city-wide announcements.
+// admin can post and delete announcements here
 export default function AnnouncementManager() {
   const announcements = useAnnouncements();
   const [title, setTitle] = useState('');

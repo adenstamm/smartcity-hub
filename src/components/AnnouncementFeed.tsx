@@ -1,6 +1,6 @@
 import { useAnnouncements } from '../services/announcements';
 
-// Citizen: city announcements, alerts first.
+// citizen announcements, alerts first
 export default function AnnouncementFeed() {
   const announcements = useAnnouncements();
   if (announcements.length === 0) return null;

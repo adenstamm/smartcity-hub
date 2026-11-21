@@ -21,23 +21,23 @@ export default defineConfig([
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
-      // Other configs...
+      // other configs go here
 
-      // Remove tseslint.configs.recommended and replace with this
+      // use this instead of the basic recommended config
       tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
+      // strict typscript rules helps w checking things
       tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
+      // for style rules
       tseslint.configs.stylisticTypeChecked,
 
-      // Other configs...
+      // other configs go here
     ],
     languageOptions: {
       parserOptions: {
         project: ['./tsconfig.node.json', './tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
-      // other options...
+      // other options go here
     },
   },
 ])
@@ -47,7 +47,7 @@ export default defineConfig([
 You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
-// eslint.config.js
+// eslint config
 import reactX from 'eslint-plugin-react-x'
 import reactDom from 'eslint-plugin-react-dom'
 
@@ -56,10 +56,10 @@ export default defineConfig([
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
-      // Other configs...
-      // Enable lint rules for React
+      // other configs go here
+      // turn on the React rules
       reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
+      // turn on the React DOM rules
       reactDom.configs.recommended,
     ],
     languageOptions: {
@@ -67,7 +67,7 @@ export default defineConfig([
         project: ['./tsconfig.node.json', './tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
-      // other options...
+      // other options go here
     },
   },
 ])
