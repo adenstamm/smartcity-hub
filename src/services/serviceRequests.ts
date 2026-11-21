@@ -7,35 +7,7 @@ import { CURRENT_CITIZEN_ID } from './rsvps';
 const storageKey = 'smartcity-service-requests';
 
 class ServiceRequestService extends Subject<ServiceRequest[]> {
-  private requests: ServiceRequest[] = [
-    {
-      requestID: 'R101',
-      citizenID: 'C1',
-      description: 'Pothole on 5th Ave',
-      category: 'Public Works',
-      dateSubmitted: '2026-11-01',
-      status: 'Submitted',
-      history: [],
-    },
-    {
-      requestID: 'R102',
-      citizenID: 'C2',
-      description: 'Broken streetlight on Elm St',
-      category: 'Utilities',
-      dateSubmitted: '2026-11-02',
-      status: 'Assigned',
-      history: [],
-    },
-    {
-      requestID: 'R103',
-      citizenID: 'C1',
-      description: 'Graffiti at bus stop',
-      category: 'Parks & Rec',
-      dateSubmitted: '2026-11-03',
-      status: 'In Progress',
-      history: [],
-    },
-  ];
+  private requests: ServiceRequest[] = [];
 
   constructor() {
     super();
@@ -76,7 +48,7 @@ class ServiceRequestService extends Subject<ServiceRequest[]> {
         }));
       }
     } catch (error) {
-      console.warn('Could not load saved service requests. Using starter requests.', error);
+      console.warn('Could not load saved service requests.', error);
     }
   }
 
