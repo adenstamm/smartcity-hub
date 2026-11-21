@@ -3,9 +3,14 @@ import type { Rsvp } from '../types';
 import { Subject } from '../patterns/Observer';
 import { load, save } from '../utils/storage';
 
-// no login yet, current user is C1.
+// RSVPs stay separate from the event data
+// this lets people RSVP to events the admin creates
+// this is also a subject, so the buttons, event list and admin stats update together
+
+// no login yet, so we're using C1
 export const CURRENT_CITIZEN_ID = 'C1';
 
+// a few RSVPs from other citizens so the stats have something to show
 const initialRsvps: Rsvp[] = [
   { eventID: 'E2', citizenID: 'C2' },
   { eventID: 'E2', citizenID: 'C3' },
@@ -34,7 +39,7 @@ class RsvpService extends Subject<Rsvp[]> {
 
 export const rsvpService = new RsvpService();
 
-
+// this hook listens for RSVP changes
 export function useRsvps(): Rsvp[] {
   const [rsvps, setRsvps] = useState(() => rsvpService.getAll());
   useEffect(() => rsvpService.subscribe(setRsvps), []);

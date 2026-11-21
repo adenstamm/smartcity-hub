@@ -1,6 +1,7 @@
 import type { ServiceRequest } from '../types';
 
-// state pattern for request status
+// state pattern from phase ii, pattern 1
+// each status has its own class and knows what comes next
 
 export interface RequestState {
   getStatus(): string;
@@ -24,10 +25,10 @@ export class InProgressState implements RequestState {
 
 export class ResolvedState implements RequestState {
   getStatus() { return 'Resolved'; }
-  update(request: ServiceRequest) { return request; } 
+  update(request: ServiceRequest) { return request; } // already resolved so nothing changes
 }
 
-
+// pick the state class for the request's current status
 export function getState(request: ServiceRequest): RequestState {
   switch (request.status) {
     case 'Assigned': return new AssignedState();

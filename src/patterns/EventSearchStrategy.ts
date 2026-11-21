@@ -1,6 +1,8 @@
 import type { CommunityEvent } from '../types';
 
-// strategy pattern for event search
+// strategy pattern from phase ii, pattern 2
+// each search type has its own strategy
+// the service runs them together so all filters apply
 
 export type SearchFilters = {
   keyword: string;

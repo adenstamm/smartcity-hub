@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAnnouncements } from '../services/announcements';
 
-
+// update the bell when an announcement gets posted or deleted
 export default function NotificationBell() {
   const announcements = useAnnouncements();
   const alerts = announcements.filter((a) => a.priority === 'Alert').length;

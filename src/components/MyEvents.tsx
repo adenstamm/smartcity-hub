@@ -6,7 +6,7 @@ type Props = {
   events: CommunityEvent[];
 };
 
-
+// upcoming events this citizen has RSVP'd to
 export default function MyEvents({ events }: Props) {
   const rsvps = useRsvps();
   const myEventIDs = new Set(rsvps.filter((r) => r.citizenID === CURRENT_CITIZEN_ID).map((r) => r.eventID));

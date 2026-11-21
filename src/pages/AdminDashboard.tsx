@@ -1,22 +1,91 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { createEvent } from '../services/api';
+import { useServiceRequests } from '../services/serviceRequests';
 import AnnouncementManager from '../components/AnnouncementManager';
 import EngagementStats from '../components/EngagementStats';
 import EventManager from '../components/EventManager';
 import FlaggedContent from '../components/FlaggedContent';
 import { clearSaved } from '../utils/storage';
 
+const requestStatuses = ['Submitted', 'Assigned', 'In Progress', 'Resolved'];
+const requestDepartments = ['Public Works', 'Utilities', 'Parks & Rec'];
+const eventCategories = ['Community', 'Music', 'Tech', 'Sports', 'Social', 'Career', 'Education', 'Volunteer', 'Arts'];
+
+const draftKey = 'smartcity-admin-event-draft';
+const emptyDraft = {
+  title: '',
+  description: '',
+  category: 'Community',
+  date: '',
+  location: '',
+  isFree: true,
+};
+
+// load the saved draft before showing the form
+function loadDraft(): typeof emptyDraft {
+  try {
+    const saved = sessionStorage.getItem(draftKey);
+    if (saved) {
+      const draft = JSON.parse(saved);
+      if (
+        draft &&
+        typeof draft.title === 'string' &&
+        typeof draft.description === 'string' &&
+        eventCategories.includes(draft.category) &&
+        typeof draft.date === 'string' &&
+        typeof draft.location === 'string'
+      ) {
+        return { ...draft, isFree: typeof draft.isFree === 'boolean' ? draft.isFree : true };
+      }
+    }
+  } catch {
+    // use a blank form if we can't load the draft
+  }
+  return emptyDraft;
+}
+
+// clear the saved draft when the form goes back to its defaults
+async function saveDraft(draft: typeof emptyDraft) {
+  if (
+    draft.title === '' &&
+    draft.description === '' &&
+    draft.category === 'Community' &&
+    draft.date === '' &&
+    draft.location === '' &&
+    draft.isFree
+  ) {
+    sessionStorage.removeItem(draftKey);
+  } else {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+  }
+}
 
 export default function AdminDashboard() {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('Community');
-  const [date, setDate] = useState('');
-  const [location, setLocation] = useState('');
-  const [isFree, setIsFree] = useState(true);
-  const [message, setMessage] = useState('');
+  const requests = useServiceRequests();
+  const [savedDraft] = useState(loadDraft);
+  const [title, setTitle] = useState(savedDraft.title);
+  const [description, setDescription] = useState(savedDraft.description);
+  const [category, setCategory] = useState(savedDraft.category);
+  const [date, setDate] = useState(savedDraft.date);
+  const [location, setLocation] = useState(savedDraft.location);
+  const [isFree, setIsFree] = useState(savedDraft.isFree);
   const [eventsVersion, setEventsVersion] = useState(0);
+  const [message, setMessage] = useState('');
+  const [storageMessage, setStorageMessage] = useState('');
+
+  const countByStatus = (status: string) =>
+    requests.filter((request) => request.status === status).length;
+
+  const countByDepartment = (department: string) =>
+    requests.filter((request) => request.category === department).length;
+
+  useEffect(() => {
+    saveDraft({ title, description, category, date, location, isFree }).then(
+      () => setStorageMessage(''),
+      () => setStorageMessage('Draft autosave is unavailable in this browser. Keep this page open until you submit.'),
+    );
+  }, [title, description, category, date, location, isFree]);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,7 +115,7 @@ export default function AdminDashboard() {
     setMessage('Event created successfully. View it on the Event Search page.');
   };
   const resetData = () => {
-    if (!window.confirm('Reset events, announcements, and RSVPs back to the sample data?')) return;
+    if (!window.confirm('Reset events, announcements, RSVPs, and service requests back to the sample data?')) return;
     clearSaved();
     window.location.reload();
   };
@@ -75,20 +144,26 @@ export default function AdminDashboard() {
             onChange={(event) => setDescription(event.target.value)}
           ></textarea>
         </label>
-                <label>
+        <label>
           Category
           <select
             id="event-category"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
-            <option value="Community">Community</option>
-            <option value="Music">Music</option>
-            <option value="Tech">Tech</option>
-            <option value="Sports">Sports</option>
-            <option value="Social">Social</option>
-            <option value="Career">Career</option>
+            {eventCategories.map((eventCategory) => (
+              <option key={eventCategory} value={eventCategory}>{eventCategory}</option>
+            ))}
           </select>
+        </label>
+        <label>
+          Date
+          <input
+            id="event-date"
+            type="date"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
         </label>
         <label>
           Admission
@@ -113,15 +188,40 @@ export default function AdminDashboard() {
         </label>
         <button type="submit">Create event</button>
         <p role="status">{message}</p>
+        <p role="alert">{storageMessage}</p>
       </form>
 
       <div className="stack">
+        <section className="card" aria-labelledby="request-overview-heading">
+          <h2 id="request-overview-heading" style={{ marginTop: 0 }}>Service request overview</h2>
+          <p><strong>{requests.length}</strong> total requests</p>
+
+          <h3>By status</h3>
+          <div className="stats">
+            {requestStatuses.map((status) => (
+              <div key={status}>
+                <span className="stat">{countByStatus(status)}</span>
+                <span className="muted">{status}</span>
+              </div>
+            ))}
+          </div>
+
+          <h3>By department</h3>
+          <div className="stats">
+            {requestDepartments.map((department) => (
+              <div key={department}>
+                <span className="stat">{countByDepartment(department)}</span>
+                <span className="muted">{department}</span>
+              </div>
+            ))}
+          </div>
+        </section>
         <EventManager version={eventsVersion} />
         <AnnouncementManager />
         <FlaggedContent />
         <EngagementStats />
       </div>
-      
+
       <p className="muted reset">
         Demo data is saved in this browser.{' '}
         <button className="secondary" onClick={resetData}>Reset sample data</button>

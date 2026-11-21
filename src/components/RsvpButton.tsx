@@ -4,6 +4,7 @@ type Props = {
   eventID: string;
 };
 
+// lets the citizen add or remove their RSVP on an event card
 export default function RsvpButton({ eventID }: Props) {
   const rsvps = useRsvps();
   const forEvent = rsvps.filter((r) => r.eventID === eventID);

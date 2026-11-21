@@ -1,4 +1,5 @@
-// matches class diagram
+// shared types from our phase ii class diagram
+// backend data should use these same field names
 
 export type CommunityEvent = {
   eventID: string;
@@ -10,12 +11,20 @@ export type CommunityEvent = {
   isFree: boolean;
 };
 
+export type ServiceRequestHistoryEntry = {
+  status: string;
+  changedAt: string; // date and time saved as an ISO string
+};
+
 export type ServiceRequest = {
   requestID: string;
+  citizenID: string;
   description: string;
   category: string;
   dateSubmitted: string; // YYYY-MM-DD
   status: string; // 'Submitted' | 'Assigned' | 'In Progress' | 'Resolved'
+  assignedTo?: string; // crew or staff member handling this request
+  history?: ServiceRequestHistoryEntry[];
 };
 
 export type Announcement = {

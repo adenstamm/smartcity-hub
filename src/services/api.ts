@@ -1,6 +1,8 @@
-import type { CommunityEvent, ServiceRequest } from '../types';
+import type { CommunityEvent } from '../types';
 import { load, save } from '../utils/storage';
 
+// mock event data for phase iii part 1
+// we'll use fetch here when we connect the backend
 
 const initialEvents: CommunityEvent[] = [
   { eventID: 'E1', title: 'Holiday Jazz Night', category: 'Music', date: '2026-12-05', location: 'Downtown Amphitheater', isFree: false, description: 'Live jazz from local bands. Tickets $15.' },
@@ -15,12 +17,6 @@ const initialEvents: CommunityEvent[] = [
 
 const events: CommunityEvent[] = load('events', initialEvents);
 const saveEvents = () => save('events', events);
-
-const mockServiceRequests: ServiceRequest[] = [
-  { requestID: 'R101', description: 'Pothole on 5th Ave', category: 'Public Works', dateSubmitted: '2026-11-01', status: 'Submitted' },
-  { requestID: 'R102', description: 'Broken streetlight on Elm St', category: 'Utilities', dateSubmitted: '2026-11-02', status: 'Assigned' },
-  { requestID: 'R103', description: 'Graffiti at bus stop', category: 'Parks & Rec', dateSubmitted: '2026-11-03', status: 'In Progress' },
-];
 
 export async function getEvents(): Promise<CommunityEvent[]> {
   return events;
@@ -63,25 +59,4 @@ export function deleteEvent(eventID: string) {
     events.splice(index, 1);
     saveEvents();
   }
-}
-export async function getServiceRequests(): Promise<ServiceRequest[]> {
-  return mockServiceRequests;
-}
-
-export function createServiceRequest(description: string, category: string): ServiceRequest {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-
-  const newRequest: ServiceRequest = {
-    requestID: crypto.randomUUID(),
-    description,
-    category,
-    dateSubmitted: `${year}-${month}-${day}`,
-    status: 'Submitted',
-  };
-
-  mockServiceRequests.push(newRequest);
-  return newRequest;
 }

@@ -4,7 +4,9 @@ import { Subject } from '../patterns/Observer';
 import { today } from '../utils/date';
 import { load, save } from '../utils/storage';
 
-// observer subject for announcements
+// this is the subject for announcements in our observer pattern
+// the admin manager, citizen feed and navbar bell listen for changes
+// mock data for now, later we'll call /api/announcements on the backend
 
 const idNumber = (a: Announcement) => Number(a.announcementID.slice(1));
 
@@ -17,7 +19,7 @@ class AnnouncementService extends Subject<Announcement[]> {
   private announcements: Announcement[] = load('announcements', initialAnnouncements);
   private nextID = Math.max(0, ...this.announcements.map(idNumber)) + 1;
 
-  // alerts first, then newest 
+  // alerts first, then newest first
   getAll(): Announcement[] {
     return [...this.announcements].sort((a, b) => {
       if (a.priority !== b.priority) return a.priority === 'Alert' ? -1 : 1;
@@ -61,6 +63,7 @@ class AnnouncementService extends Subject<Announcement[]> {
 
 export const announcementService = new AnnouncementService();
 
+// this hook listens for announcement changes
 export function useAnnouncements(): Announcement[] {
   const [announcements, setAnnouncements] = useState(() => announcementService.getAll());
   useEffect(() => announcementService.subscribe(setAnnouncements), []);
