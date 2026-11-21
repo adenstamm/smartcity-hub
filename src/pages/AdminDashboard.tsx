@@ -115,7 +115,7 @@ export default function AdminDashboard() {
     setMessage('Event created successfully. View it on the Event Search page.');
   };
   const resetData = () => {
-    if (!window.confirm('Reset events, announcements, RSVPs, and service requests back to the sample data?')) return;
+    if (!window.confirm('Delete all saved events, announcements, RSVPs, and service requests from this browser? This cannot be undone.')) return;
     clearSaved();
     window.location.reload();
   };
@@ -223,8 +223,8 @@ export default function AdminDashboard() {
       </div>
 
       <p className="muted reset">
-        Demo data is saved in this browser.{' '}
-        <button className="secondary" onClick={resetData}>Reset sample data</button>
+        Data is saved in this browser.{' '}
+        <button className="secondary" onClick={resetData}>Clear saved data</button>
       </p>
 
       <h2>Other admin tools</h2>

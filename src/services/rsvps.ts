@@ -10,18 +10,8 @@ import { load, save } from '../utils/storage';
 // no login yet, so we're using C1
 export const CURRENT_CITIZEN_ID = 'C1';
 
-// a few RSVPs from other citizens so the stats have something to show
-const initialRsvps: Rsvp[] = [
-  { eventID: 'E2', citizenID: 'C2' },
-  { eventID: 'E2', citizenID: 'C3' },
-  { eventID: 'E3', citizenID: 'C2' },
-  { eventID: 'E4', citizenID: 'C3' },
-  { eventID: 'E4', citizenID: 'C4' },
-  { eventID: 'E4', citizenID: 'C5' },
-];
-
 class RsvpService extends Subject<Rsvp[]> {
-  private rsvps: Rsvp[] = load('rsvps', initialRsvps);
+  private rsvps: Rsvp[] = load('rsvps', []);
 
   getAll(): Rsvp[] {
     return [...this.rsvps];
