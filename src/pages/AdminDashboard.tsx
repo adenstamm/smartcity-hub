@@ -4,9 +4,13 @@ import { createEvent } from '../services/api';
 import { useServiceRequests } from '../services/serviceRequests';
 import AnnouncementManager from '../components/AnnouncementManager';
 import EngagementStats from '../components/EngagementStats';
+import EventManager from '../components/EventManager';
+import FlaggedContent from '../components/FlaggedContent';
+import { clearSaved } from '../utils/storage';
 
 const requestStatuses = ['Submitted', 'Assigned', 'In Progress', 'Resolved'];
 const requestDepartments = ['Public Works', 'Utilities', 'Parks & Rec'];
+const eventCategories = ['Community', 'Music', 'Tech', 'Sports', 'Social', 'Career', 'Education', 'Volunteer', 'Arts'];
 
 const draftKey = 'smartcity-admin-event-draft';
 const emptyDraft = {
@@ -15,6 +19,7 @@ const emptyDraft = {
   category: 'Community',
   date: '',
   location: '',
+  isFree: true,
 };
 
 // load the saved draft before showing the form
@@ -27,11 +32,11 @@ function loadDraft(): typeof emptyDraft {
         draft &&
         typeof draft.title === 'string' &&
         typeof draft.description === 'string' &&
-        ['Community', 'Sports', 'Education', 'Volunteer', 'Arts'].includes(draft.category) &&
+        eventCategories.includes(draft.category) &&
         typeof draft.date === 'string' &&
         typeof draft.location === 'string'
       ) {
-        return draft;
+        return { ...draft, isFree: typeof draft.isFree === 'boolean' ? draft.isFree : true };
       }
     }
   } catch {
@@ -47,7 +52,8 @@ async function saveDraft(draft: typeof emptyDraft) {
     draft.description === '' &&
     draft.category === 'Community' &&
     draft.date === '' &&
-    draft.location === ''
+    draft.location === '' &&
+    draft.isFree
   ) {
     sessionStorage.removeItem(draftKey);
   } else {
@@ -63,6 +69,8 @@ export default function AdminDashboard() {
   const [category, setCategory] = useState(savedDraft.category);
   const [date, setDate] = useState(savedDraft.date);
   const [location, setLocation] = useState(savedDraft.location);
+  const [isFree, setIsFree] = useState(savedDraft.isFree);
+  const [eventsVersion, setEventsVersion] = useState(0);
   const [message, setMessage] = useState('');
   const [storageMessage, setStorageMessage] = useState('');
 
@@ -73,11 +81,11 @@ export default function AdminDashboard() {
     requests.filter((request) => request.category === department).length;
 
   useEffect(() => {
-    saveDraft({ title, description, category, date, location }).then(
+    saveDraft({ title, description, category, date, location, isFree }).then(
       () => setStorageMessage(''),
       () => setStorageMessage('Draft autosave is unavailable in this browser. Keep this page open until you submit.'),
     );
-  }, [title, description, category, date, location]);
+  }, [title, description, category, date, location, isFree]);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -96,15 +104,21 @@ export default function AdminDashboard() {
       return;
     }
 
-    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation);
+    createEvent(trimmedTitle, trimmedDescription, category, date, trimmedLocation, isFree);
+    setEventsVersion((v) => v + 1);
     setTitle('');
     setDescription('');
     setCategory('Community');
     setDate('');
     setLocation('');
+    setIsFree(true);
     setMessage('Event created successfully. View it on the Event Search page.');
   };
-
+  const resetData = () => {
+    if (!window.confirm('Reset events, announcements, RSVPs, and service requests back to the sample data?')) return;
+    clearSaved();
+    window.location.reload();
+  };
   return (
     <section>
       <h1>City Admin Dashboard</h1>
@@ -137,11 +151,9 @@ export default function AdminDashboard() {
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
-            <option value="Community">Community</option>
-            <option value="Sports">Sports</option>
-            <option value="Education">Education</option>
-            <option value="Volunteer">Volunteer</option>
-            <option value="Arts">Arts</option>
+            {eventCategories.map((eventCategory) => (
+              <option key={eventCategory} value={eventCategory}>{eventCategory}</option>
+            ))}
           </select>
         </label>
         <label>
@@ -152,6 +164,17 @@ export default function AdminDashboard() {
             value={date}
             onChange={(event) => setDate(event.target.value)}
           />
+        </label>
+        <label>
+          Admission
+          <select
+            id="event-admission"
+            value={isFree ? 'free' : 'paid'}
+            onChange={(event) => setIsFree(event.target.value === 'free')}
+          >
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </select>
         </label>
         <label>
           Location
@@ -193,9 +216,16 @@ export default function AdminDashboard() {
             ))}
           </div>
         </section>
+        <EventManager version={eventsVersion} />
         <AnnouncementManager />
+        <FlaggedContent />
         <EngagementStats />
       </div>
+
+      <p className="muted reset">
+        Demo data is saved in this browser.{' '}
+        <button className="secondary" onClick={resetData}>Reset sample data</button>
+      </p>
 
       <h2>Other admin tools</h2>
       <p className="muted">to b implemetned!</p>

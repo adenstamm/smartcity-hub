@@ -2,65 +2,82 @@ import type { CommunityEvent } from '../types';
 
 // strategy pattern from phase ii, pattern 2
 // each search type has its own strategy
-// the service just runs whichever one we picked
+// the service runs them together so all filters apply
+
+export type SearchFilters = {
+  keyword: string;
+  category: string; // 'All' or a category
+  from: string; // YYYY-MM-DD or ''
+  to: string; // YYYY-MM-DD or ''
+  location: string;
+  admission: string; // 'All' | 'Free' | 'Paid'
+};
 
 export interface EventSearchStrategy {
   name: string;
-  search(events: CommunityEvent[], criteria: string): CommunityEvent[];
+  search(events: CommunityEvent[], filters: SearchFilters): CommunityEvent[];
 }
 
-const contains = (text: string, criteria: string) =>
-  text.toLowerCase().includes(criteria.trim().toLowerCase());
+const contains = (text: string, value: string) =>
+  text.toLowerCase().includes(value.trim().toLowerCase());
 
 export class KeywordSearchStrategy implements EventSearchStrategy {
   name = 'Keyword';
-  search(events: CommunityEvent[], criteria: string) {
-    return events.filter((e) => contains(e.title, criteria) || contains(e.description, criteria));
+  search(events: CommunityEvent[], filters: SearchFilters) {
+    if (!filters.keyword.trim()) return events;
+    return events.filter((e) => contains(e.title, filters.keyword) || contains(e.description, filters.keyword));
   }
 }
 
 export class CategorySearchStrategy implements EventSearchStrategy {
   name = 'Category';
-  search(events: CommunityEvent[], criteria: string) {
-    return events.filter((e) => contains(e.category, criteria));
+  search(events: CommunityEvent[], filters: SearchFilters) {
+    if (filters.category === 'All') return events;
+    return events.filter((e) => e.category === filters.category);
   }
 }
 
 export class DateSearchStrategy implements EventSearchStrategy {
   name = 'Date';
-  search(events: CommunityEvent[], criteria: string) {
-    // matches a whole date or part of one, like 2026-11 for november
-    return events.filter((e) => e.date.startsWith(criteria.trim()));
+  search(events: CommunityEvent[], filters: SearchFilters) {
+    return events.filter(
+      (e) => (!filters.from || e.date >= filters.from) && (!filters.to || e.date <= filters.to)
+    );
   }
 }
 
 export class LocationSearchStrategy implements EventSearchStrategy {
   name = 'Location';
-  search(events: CommunityEvent[], criteria: string) {
-    return events.filter((e) => contains(e.location, criteria));
+  search(events: CommunityEvent[], filters: SearchFilters) {
+    if (!filters.location.trim()) return events;
+    return events.filter((e) => contains(e.location, filters.location));
+  }
+}
+
+export class AdmissionSearchStrategy implements EventSearchStrategy {
+  name = 'Admission';
+  search(events: CommunityEvent[], filters: SearchFilters) {
+    if (filters.admission === 'All') return events;
+    return events.filter((e) => e.isFree === (filters.admission === 'Free'));
   }
 }
 
 export class EventSearchService {
-  private strategy: EventSearchStrategy;
+  private strategies: EventSearchStrategy[] = [];
 
-  constructor(strategy: EventSearchStrategy) {
-    this.strategy = strategy;
+  addStrategy(strategy: EventSearchStrategy) {
+    this.strategies.push(strategy);
   }
 
-  setStrategy(strategy: EventSearchStrategy) {
-    this.strategy = strategy;
-  }
-
-  executeSearch(events: CommunityEvent[], criteria: string): CommunityEvent[] {
-    if (!criteria.trim()) return events;
-    return this.strategy.search(events, criteria);
+  // runs every strategy in order, so all filters apply together
+  executeSearch(events: CommunityEvent[], filters: SearchFilters): CommunityEvent[] {
+    return this.strategies.reduce((results, strategy) => strategy.search(results, filters), events);
   }
 }
 
-export const searchStrategies: EventSearchStrategy[] = [
-  new KeywordSearchStrategy(),
-  new CategorySearchStrategy(),
-  new DateSearchStrategy(),
-  new LocationSearchStrategy(),
-];
+export const searchService = new EventSearchService();
+searchService.addStrategy(new KeywordSearchStrategy());
+searchService.addStrategy(new CategorySearchStrategy());
+searchService.addStrategy(new DateSearchStrategy());
+searchService.addStrategy(new LocationSearchStrategy());
+searchService.addStrategy(new AdmissionSearchStrategy());
